@@ -14,7 +14,16 @@ class Book(db.Model):
 with app.app_context():
     db.create_all()
 
-    book = Book(name="Python")
-    db.session.add(book)
-    db.session.commit()
+    books = Book.query.all()
+    book = db.session.get(Book, 1)
 
+    if book:
+        book.name = "Advanced Python"
+        db.session.commit()
+    for book in books:
+        print(book.id, book.name)
+
+
+    # book = Book(name="Python")
+    # db.session.add(book)
+    # db.session.commit()
