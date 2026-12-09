@@ -66,10 +66,7 @@ def register():
 
     return {"message": "User registered successfully"}, 201
 
-@app.route("/api/admin-test")
-@role_required("admin")
-def admin_test():
-    return {"message": "Admin access granted"}, 200
+
 
 if __name__ == "__main__":
     app.run(debug=True)
