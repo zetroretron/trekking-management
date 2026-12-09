@@ -2,7 +2,7 @@ from flask import Flask, request, session
 from config import Config
 from models import db, User, Trek, Booking
 from werkzeug.security import generate_password_hash, check_password_hash
-from auth import auth_bp
+from auth import auth_bp, role_required
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -64,9 +64,12 @@ def register():
     db.session.add(user)
     db.session.commit()
 
-    if existing_user:
-        return {"error": "Email already exists"}, 409
     return {"message": "User registered successfully"}, 201
+
+@app.route("/api/admin-test")
+@role_required("admin")
+def admin_test():
+    return {"message": "Admin access granted"}, 200
 
 if __name__ == "__main__":
     app.run(debug=True)

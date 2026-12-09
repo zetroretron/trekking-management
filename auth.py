@@ -62,12 +62,14 @@ def me():
         return {"error": "Not authenticated"}, 401
 
     user = db.session.get(User, user_id)
+
+    if not user:
+        session.clear()
+        return {"error": "Not authenticated"}, 401
+
     if user.is_blacklisted:
         session.clear()
         return {"error": "Account is blacklisted"}, 403
-    if not user:
-        session.clear()
-        return {"error": "User not found"}, 404
 
     return {
         "user": {
