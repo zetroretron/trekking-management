@@ -9,11 +9,17 @@ from flask import Flask, render_template, request
 from werkzeug.security import generate_password_hash
 from backend.config import Config
 from backend.models import User, db
-from backend.routes import auth_bp, admin_bp, staff_bp, trekker_bp
+from backend.routes import admin_bp, auth_bp, staff_bp, trekker_bp
 
 
 def create_app(config_class=Config):
-    app = Flask(__name__)
+    dist_dir = os.path.join(ROOT_DIR, "frontend", "dist")
+    app = Flask(
+        __name__,
+        template_folder=dist_dir,
+        static_folder=os.path.join(dist_dir, "assets"),
+        static_url_path="/assets",
+    )
     app.config.from_object(config_class)
     db.init_app(app)
 
@@ -39,7 +45,13 @@ def create_app(config_class=Config):
 
     @app.route("/")
     def home():
-        return "Trekking Management API"
+        return render_template("index.html")
+
+    @app.route("/<path:path>")
+    def spa_fallback(path):
+        if path.startswith("api/") or path.startswith("assets/"):
+            return {"error": "Not found"}, 404
+        return render_template("index.html")
 
     @app.route("/api/register", methods=["POST"])
     def register():
