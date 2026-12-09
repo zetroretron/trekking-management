@@ -1,6 +1,8 @@
 from flask import Blueprint, request, session
 from models import db, User
 from werkzeug.security import check_password_hash
+from functools import wraps
+from flask import g
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -75,3 +77,34 @@ def me():
             "role": user.role
         }
     }, 200
+
+
+def role_required(*allowed_roles):
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+
+            user_id = session.get("user_id")
+
+            if user_id is None:
+                return {"error": "Login required"}, 401
+
+            user = db.session.get(User, user_id)
+
+            if not user:
+                session.clear()
+                return {"error": "User not found"}, 401
+
+            if user.is_blacklisted:
+                session.clear()
+                return {"error": "Account blacklisted"}, 403
+
+            if user.role not in allowed_roles:
+                return {"error": "Permission denied"}, 403
+
+            g.current_user = user
+
+            return fn(*args, **kwargs)
+
+        return wrapper
+    return decorator
