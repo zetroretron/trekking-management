@@ -9,7 +9,7 @@ from flask import Flask, render_template, request
 from werkzeug.security import generate_password_hash
 from backend.config import Config
 from backend.models import User, db
-from backend.routes import auth_bp, admin_bp
+from backend.routes import auth_bp, admin_bp, staff_bp
 
 
 def create_app(config_class=Config):
@@ -19,6 +19,7 @@ def create_app(config_class=Config):
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(staff_bp)
 
     with app.app_context():
         db.create_all()
