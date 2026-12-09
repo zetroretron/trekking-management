@@ -29,12 +29,49 @@ def login():
 
     if user.is_blacklisted:
         return {"error": "Account is blacklisted"}, 403
-
-    session["user_id"] = user.id
-
-
-
-    return {"message": "Login successful", "role": user.role}, 200
-
+        
     session.clear()
     session["user_id"] = user.id
+
+    return {
+        "message": "Login successful",
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "role": user.role
+        }
+    }, 200
+
+
+
+@auth_bp.route("/api/logout", methods=["POST"])
+
+def logout():
+    session.clear()
+    return {"message": "Logout successful"}, 200
+
+
+@auth_bp.route("/api/me", methods=["GET"])
+def me():
+    user_id = session.get("user_id")
+    if not user_id:
+        session.clear()
+        return {"error": "Not authenticated"}, 401
+
+    user = db.session.get(User, user_id)
+    if user.is_blacklisted:
+        session.clear()
+        return {"error": "Account is blacklisted"}, 403
+    if not user:
+        session.clear()
+        return {"error": "User not found"}, 404
+
+    return {
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "role": user.role
+        }
+    }, 200

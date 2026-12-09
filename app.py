@@ -2,11 +2,12 @@ from flask import Flask, request, session
 from config import Config
 from models import db, User, Trek, Booking
 from werkzeug.security import generate_password_hash, check_password_hash
+from auth import auth_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
-
+app.register_blueprint(auth_bp)
 
 with app.app_context():
     db.create_all()
